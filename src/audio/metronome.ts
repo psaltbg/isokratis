@@ -25,7 +25,7 @@ export class Metronome {
   }
 
   private peakGain(): number {
-    return Math.max(0.0001, Math.pow(this.volume, 1.5) * 0.5);
+    return Math.max(0.0001, Math.pow(this.volume, 1.5));
   }
 
   start() {
