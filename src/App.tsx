@@ -409,11 +409,10 @@ export default function App() {
                 {active ? (
                   <>
                     <strong>{formatHz(activeHz ?? 0)} Hz</strong>
-                    {active.lower && <span className="meta-octave"> · 8vb</span>}
                     <span className="meta-voice">
                       {' '}
                       · {voiceName(voice, lang)}
-                      {active.lower ? ` · ${t.lowerOctave}` : ''}
+                      {!active.lower ? ` · ${t.higherOctave}` : ''}
                     </span>
                     {settings.transpose !== 0
                       ? ` · ${formatSemitones(settings.transpose)} ${t.semitoneShort}`

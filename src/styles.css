@@ -718,10 +718,6 @@ a {
   font-weight: 800;
 }
 
-.meta-octave {
-  display: none;
-}
-
 .pause-btn {
   position: relative;
   z-index: 1;
@@ -800,7 +796,8 @@ a {
   margin-bottom: 10px;
 }
 
-.bank-head h3 {
+.bank-head h3,
+.bank-title {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -813,7 +810,8 @@ a {
   color: var(--ink);
 }
 
-.bank-head h3::before {
+.bank-head h3::before,
+.bank-title::before {
   content: '';
   flex: none;
   width: 6px;
@@ -822,8 +820,40 @@ a {
   background: var(--gold);
 }
 
-.bank-low .bank-head h3::before {
+.bank-main .bank-head h3::before {
   background: var(--cobalt);
+}
+
+.bank-toggle {
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bank-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.bank-toggle:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.bank-toggle-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bank-chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+
+details[open] > .bank-toggle .bank-chevron {
+  transform: rotate(180deg);
 }
 
 .bank-hint {
@@ -933,21 +963,6 @@ a {
   color: var(--gold);
 }
 
-.pad-octave {
-  position: absolute;
-  top: 8px;
-  left: 9px;
-  padding: 2px 5px;
-  border-radius: 6px;
-  background: rgba(24, 32, 51, 0.045);
-  color: var(--faint);
-  font-size: 8.5px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  line-height: 1.2;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-
 .pad-live {
   position: absolute;
   top: 10px;
@@ -1002,36 +1017,6 @@ a {
   );
 }
 
-/* Compact pads for the lower octave. */
-
-.bank-low .note-pad {
-  min-height: 86px;
-  padding: 9px 6px 8px;
-  border-radius: 15px;
-  background: linear-gradient(180deg, #fdfbf6 0%, #f8f4eb 100%);
-}
-
-.bank-low .pad-glyph {
-  font-size: 29px;
-}
-
-.bank-low .pad-ftora {
-  margin-top: -2px;
-  font-size: 13px;
-}
-
-.bank-low .pad-label {
-  font-size: 13px;
-}
-
-.bank-low .pad-hz {
-  font-size: 10px;
-}
-
-.bank-low .pad-sep {
-  min-height: 86px;
-}
-
 /* Four-column (Τροχός) pads. */
 
 .cols-4 .note-pad {
@@ -1058,27 +1043,6 @@ a {
 
 .cols-4 .pad-sep {
   min-height: 82px;
-}
-
-.bank-low .cols-4 .note-pad {
-  min-height: 68px;
-  padding: 6px 6px 5px;
-}
-
-.bank-low .cols-4 .pad-glyph {
-  font-size: 26px;
-}
-
-.bank-low .cols-4 .pad-ftora {
-  font-size: 12px;
-}
-
-.bank-low .cols-4 .pad-label {
-  font-size: 12.5px;
-}
-
-.bank-low .cols-4 .pad-sep {
-  min-height: 68px;
 }
 
 /* Active pad (kept after the compact variants). */
@@ -1113,11 +1077,6 @@ a {
 
 .note-pad.is-active .pad-hz {
   color: rgba(255, 255, 255, 0.7);
-}
-
-.note-pad.is-active .pad-octave {
-  background: rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.82);
 }
 
 .stage-foot {
@@ -2028,10 +1987,6 @@ a {
     display: none;
   }
 
-  .now-meta .meta-octave {
-    display: inline;
-  }
-
   .now-card:not(.is-active) .now-meta {
     display: none;
   }
@@ -2088,28 +2043,6 @@ a {
     min-height: 96px;
   }
 
-  .bank-low .note-pad {
-    min-height: 80px;
-    padding: 8px 3px 7px;
-    border-radius: 14px;
-  }
-
-  .bank-low .pad-glyph {
-    font-size: 27px;
-  }
-
-  .bank-low .pad-label {
-    font-size: 12.5px;
-  }
-
-  .bank-low .pad-hz {
-    font-size: 9.5px;
-  }
-
-  .bank-low .pad-sep {
-    min-height: 80px;
-  }
-
   .cols-4 .note-pad {
     min-height: 80px;
     padding: 7px 3px 6px;
@@ -2125,29 +2058,6 @@ a {
 
   .cols-4 .pad-sep {
     min-height: 80px;
-  }
-
-  .bank-low .cols-4 .note-pad {
-    min-height: 68px;
-    padding: 5px 3px 4px;
-  }
-
-  .bank-low .cols-4 .pad-glyph {
-    font-size: 25px;
-  }
-
-  .bank-low .cols-4 .pad-label {
-    font-size: 12px;
-  }
-
-  .bank-low .cols-4 .pad-sep {
-    min-height: 68px;
-  }
-
-  .pad-octave {
-    top: 6px;
-    left: 5px;
-    font-size: 8px;
   }
 
   .pad-live {
@@ -2453,27 +2363,6 @@ a {
     min-height: 90px;
   }
 
-  .bank-low .note-pad {
-    min-height: 76px;
-    padding: 7px 2px 6px;
-  }
-
-  .bank-low .pad-glyph {
-    font-size: 24px;
-  }
-
-  .bank-low .pad-label {
-    font-size: 12px;
-  }
-
-  .bank-low .pad-hz {
-    font-size: 9px;
-  }
-
-  .bank-low .pad-sep {
-    min-height: 76px;
-  }
-
   .cols-4 .note-pad {
     min-height: 76px;
     padding: 6px 2px 5px;
@@ -2489,29 +2378,6 @@ a {
 
   .cols-4 .pad-sep {
     min-height: 76px;
-  }
-
-  .bank-low .cols-4 .note-pad {
-    min-height: 64px;
-    padding: 5px 2px 4px;
-  }
-
-  .bank-low .cols-4 .pad-glyph {
-    font-size: 22px;
-  }
-
-  .bank-low .cols-4 .pad-label {
-    font-size: 11.5px;
-  }
-
-  .bank-low .cols-4 .pad-sep {
-    min-height: 64px;
-  }
-
-  .pad-octave {
-    top: 4px;
-    left: 3px;
-    font-size: 7.5px;
   }
 
   .pad-live {
@@ -2633,27 +2499,20 @@ a {
 }
 
 [data-theme='dark'] .note-pad {
-  background: linear-gradient(180deg, #1d2434 0%, #181e2b 100%);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, #202839 0%, #1a2030 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 [data-theme='dark'] .note-pad:hover {
   background: #232c40;
-  border-color: rgba(138, 164, 255, 0.35);
+  border-color: rgba(138, 164, 255, 0.5);
   box-shadow: 0 14px 22px -16px rgba(0, 0, 0, 0.7);
-}
-
-[data-theme='dark'] .bank-low .note-pad {
-  background: linear-gradient(180deg, #1b2230 0%, #161c28 100%);
 }
 
 [data-theme='dark'] .note-pad.is-active,
 [data-theme='dark'] .note-pad.is-active:hover {
   background: linear-gradient(150deg, #3159c9 0%, #1a3787 78%);
-}
-
-[data-theme='dark'] .pad-octave {
-  background: rgba(255, 255, 255, 0.07);
 }
 
 [data-theme='dark'] .range::-webkit-slider-runnable-track {
