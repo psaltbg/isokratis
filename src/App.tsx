@@ -258,8 +258,7 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark" aria-hidden="true">
-            <span className="byz">{'\uD062'}</span>
-            <i />
+            <span className="byz">{'\uD079'}</span>
           </div>
           <div className="brand-copy">
             <h1>ΙΣΟΚΡΑΤΗΣ</h1>

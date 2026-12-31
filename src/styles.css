@@ -176,20 +176,9 @@ a {
 }
 
 .brand-mark .byz {
-  font-size: 31px;
+  font-size: 30px;
   line-height: 1;
-  transform: translateY(-1px);
-}
-
-.brand-mark i {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--gold-2);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+  transform: translateY(-0.2em);
 }
 
 .brand-copy {
@@ -2192,7 +2181,7 @@ details[open] > .bank-toggle .bank-chevron {
   }
 
   .brand-mark .byz {
-    font-size: 26px;
+    font-size: 24px;
   }
 
   .brand-copy h1 {
@@ -2260,7 +2249,7 @@ details[open] > .bank-toggle .bank-chevron {
   }
 
   .brand-mark .byz {
-    font-size: 24px;
+    font-size: 22px;
   }
 
   .brand-copy h1 {
