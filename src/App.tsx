@@ -633,13 +633,11 @@ export default function App() {
       </main>
 
       <footer className="site-foot">
-        <span>{t.footerTagline}</span>
         <span>
           {t.footerOriginal}{' '}
           <a href="https://melodos.com/isokratis/" target="_blank" rel="noreferrer">
             melodos.com/isokratis
-          </a>{' '}
-          · {t.creditName}
+          </a>
         </span>
       </footer>
 

@@ -896,6 +896,17 @@ a {
   transition: color 0.18s ease, transform 0.18s ease;
 }
 
+.pad-ftora {
+  display: block;
+  margin-top: -3px;
+  font-family: var(--font-byz);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--cobalt);
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
 .pad-label {
   font-family: var(--font-serif);
   font-weight: 700;
@@ -917,7 +928,8 @@ a {
   transition: color 0.18s ease;
 }
 
-.note-pad.is-altered .pad-glyph {
+.note-pad.is-altered .pad-glyph,
+.note-pad.is-altered .pad-ftora {
   color: var(--gold);
 }
 
@@ -1003,6 +1015,11 @@ a {
   font-size: 29px;
 }
 
+.bank-low .pad-ftora {
+  margin-top: -2px;
+  font-size: 13px;
+}
+
 .bank-low .pad-label {
   font-size: 13px;
 }
@@ -1027,6 +1044,10 @@ a {
   font-size: 31px;
 }
 
+.cols-4 .pad-ftora {
+  font-size: 15px;
+}
+
 .cols-4 .pad-label {
   font-size: 13.5px;
 }
@@ -1046,6 +1067,10 @@ a {
 
 .bank-low .cols-4 .pad-glyph {
   font-size: 26px;
+}
+
+.bank-low .cols-4 .pad-ftora {
+  font-size: 12px;
 }
 
 .bank-low .cols-4 .pad-label {
@@ -1073,7 +1098,12 @@ a {
   transform: scale(1.04);
 }
 
-.note-pad.is-active.is-altered .pad-glyph {
+.note-pad.is-active .pad-ftora {
+  color: #fff;
+}
+
+.note-pad.is-active.is-altered .pad-glyph,
+.note-pad.is-active.is-altered .pad-ftora {
   color: var(--gold-2);
 }
 
@@ -1517,7 +1547,7 @@ a {
   margin: 0 auto;
   padding: 0 32px 26px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 16px;
@@ -1627,57 +1657,6 @@ a {
 .about-lead strong {
   font-weight: 800;
   color: var(--ink);
-}
-
-.credit {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 22px;
-  padding: 16px 18px;
-  border: 1px solid rgba(38, 73, 179, 0.1);
-  border-radius: 20px;
-  background: linear-gradient(135deg, #edf2fc 0%, #f8f3e8 100%);
-}
-
-.credit-mark {
-  flex: none;
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #3159c9 0%, #142b6b 100%);
-  color: #fff;
-  font-family: var(--font-byz);
-  font-size: 27px;
-  line-height: 1;
-  box-shadow: 0 12px 20px -12px rgba(24, 52, 133, 0.75);
-}
-
-.credit-kicker {
-  margin: 0;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--cobalt);
-}
-
-.credit-name {
-  margin: 3px 0 0;
-  font-family: var(--font-serif);
-  font-weight: 700;
-  font-size: 20px;
-  line-height: 1.15;
-  color: var(--ink);
-}
-
-.credit-role {
-  margin: 2px 0 0;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--muted);
 }
 
 .about-text {
@@ -1909,20 +1888,56 @@ a {
   }
 
   .scales .panel-head,
-  .scale-list {
+  .scale-mobile {
     display: none;
   }
 
-  .scale-mobile {
-    display: block;
+  .scale-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 0;
+    padding: 0;
   }
 
-  .scale-mobile .select-shell select {
-    height: 48px;
+  .scale-item {
+    gap: 7px;
+    min-height: 52px;
+    padding: 6px;
+    border-color: var(--line);
     border-radius: 14px;
-    background: linear-gradient(180deg, #fffefb 0%, #faf6ee 100%);
-    font-size: 13px;
-    font-weight: 700;
+    background: #faf7f0;
+  }
+
+  .scale-item-icon {
+    width: 32px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .scale-item-icon .byz {
+    font-size: 18px;
+  }
+
+  .scale-item-suffix {
+    margin-top: 6px;
+    font-size: 7.5px;
+  }
+
+  .scale-item-title {
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .scale-item-tag {
+    font-size: 9.5px;
+  }
+
+  .scale-item-num {
+    display: none;
   }
 
   .stage {
@@ -2213,6 +2228,7 @@ a {
   .site-foot {
     flex-direction: column;
     align-items: flex-start;
+    justify-content: flex-start;
     gap: 5px;
     padding: 0 4px;
   }
@@ -2290,15 +2306,6 @@ a {
     font-size: 27px;
   }
 
-  .credit {
-    align-items: flex-start;
-    padding: 14px;
-  }
-
-  .credit-name {
-    font-size: 18px;
-  }
-
   .about-actions .primary-btn {
     width: 100%;
   }
@@ -2340,6 +2347,28 @@ a {
 
   .layout {
     padding: 0 10px 16px;
+  }
+
+  .scale-list {
+    gap: 5px;
+  }
+
+  .scale-item {
+    gap: 5px;
+    padding: 5px;
+  }
+
+  .scale-item-icon {
+    width: 29px;
+    height: 28px;
+  }
+
+  .scale-item-icon .byz {
+    font-size: 16px;
+  }
+
+  .scale-item-title {
+    font-size: 10.5px;
   }
 
   .transpose-stepper {

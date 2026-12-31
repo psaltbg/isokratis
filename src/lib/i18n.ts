@@ -64,7 +64,6 @@ const el = {
   tempoUpAria: 'Αύξηση ρυθμού',
   tempoRangeAria: 'Ρυθμός σε παλμούς ανά λεπτό',
 
-  footerTagline: 'Φτιαγμένο για ήσυχο κράτημα ίσου.',
   footerOriginal: 'Πρωτότυπο:',
 
   close: 'Κλείσιμο',
@@ -73,9 +72,6 @@ const el = {
   aboutLeadStart:
     'Ο Ισοκράτης κρατά το ίσο και τον ρυθμό, χωρίς περιττά κουμπιά. Διάλεξε κλίμακα, πάτησε μια νότα κι άφησέ την να ακουστεί· ξαναπάτησέ την ή πάτησε ',
   aboutLeadEnd: ' για να σταματήσει.',
-  creditKicker: 'Πρωτότυπη ιδέα & ηχητικά',
-  creditName: 'Σάββας Μελωδός',
-  creditRole: 'Δημιουργός του Ισοκράτη στο melodos.com',
   aboutTextStart:
     'Οι κλίμακες, οι συχνότητες και τα δείγματα ήχου προέρχονται από το πρωτότυπο εργαλείο ',
   aboutTextEnd:
@@ -146,7 +142,6 @@ const en: Copy = {
   tempoUpAria: 'Increase tempo',
   tempoRangeAria: 'Tempo in beats per minute',
 
-  footerTagline: 'Made for holding a quiet ison.',
   footerOriginal: 'Original:',
 
   close: 'Close',
@@ -155,9 +150,6 @@ const en: Copy = {
   aboutLeadStart:
     'Isokratis holds the ison and the rhythm, with no unnecessary controls. Pick a scale, tap a note and let it sound; tap it again or press ',
   aboutLeadEnd: ' to stop.',
-  creditKicker: 'Original idea & sounds',
-  creditName: 'Savvas Melodos',
-  creditRole: 'Creator of Isokratis at melodos.com',
   aboutTextStart: 'The scales, frequencies and audio samples come from the original tool ',
   aboutTextEnd:
     '. The scales follow the 2024 Committee and the sounds are based on WebAudioFont (GPL3).',

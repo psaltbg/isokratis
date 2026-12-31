@@ -76,7 +76,9 @@ export function NoteBank({ scale, bank, lang, activeKey, status, onPick }: NoteB
               <span className="pad-glyph" aria-hidden="true">
                 {note.glyph}
               </span>
-              <span className="pad-label">{label}</span>
+              <span className="pad-ftora" aria-hidden="true">
+                {note.ftora}
+              </span>
               <span className="pad-hz">{formatHz(hz)} Hz</span>
             </button>
           );

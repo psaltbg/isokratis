@@ -40,17 +40,6 @@ export const AboutDialog = forwardRef<HTMLDialogElement, AboutDialogProps>(funct
           {t.aboutLeadEnd}
         </p>
 
-        <div className="credit">
-          <div className="credit-mark" aria-hidden="true">
-            {'\uD062'}
-          </div>
-          <div>
-            <p className="credit-kicker">{t.creditKicker}</p>
-            <p className="credit-name">{t.creditName}</p>
-            <p className="credit-role">{t.creditRole}</p>
-          </div>
-        </div>
-
         <p className="about-text">
           {t.aboutTextStart}
           <a href="https://melodos.com/isokratis/" target="_blank" rel="noreferrer">
