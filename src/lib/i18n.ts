@@ -8,6 +8,8 @@ const el = {
   tagline: 'Ίσο & μετρονόμος για βυζαντινή ψαλτική',
   about: 'Σχετικά',
   language: 'Γλώσσα',
+  nightMode: 'Νυχτερινή λειτουργία',
+  dayMode: 'Φωτεινή λειτουργία',
 
   scalesAria: 'Κλίμακες',
   scalesEyebrow: 'Κλίμακες',
@@ -86,6 +88,8 @@ const en: Copy = {
   tagline: 'Ison & metronome for Byzantine chant',
   about: 'About',
   language: 'Language',
+  nightMode: 'Night mode',
+  dayMode: 'Light mode',
 
   scalesAria: 'Scales',
   scalesEyebrow: 'Scales',

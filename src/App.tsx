@@ -5,11 +5,13 @@ import {
   ChevronDown,
   Info,
   Minus,
+  Moon,
   Music2,
   Play,
   Plus,
   RotateCcw,
   Square,
+  Sun,
   Volume2,
   Waves,
 } from 'lucide-react';
@@ -112,6 +114,13 @@ export default function App() {
     document.documentElement.lang = lang;
     document.title = t.pageTitle;
   }, [lang, t.pageTitle]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', settings.theme === 'dark' ? '#11151f' : '#f6f2ea');
+  }, [settings.theme]);
 
   useEffect(() => {
     saveSettings(settings);
@@ -280,6 +289,22 @@ export default function App() {
               EN
             </button>
           </div>
+          <button
+            type="button"
+            className={`ghost-btn theme-btn${settings.theme === 'dark' ? ' is-active' : ''}`}
+            aria-label={settings.theme === 'dark' ? t.dayMode : t.nightMode}
+            aria-pressed={settings.theme === 'dark'}
+            title={settings.theme === 'dark' ? t.dayMode : t.nightMode}
+            onClick={() =>
+              setSettings((previous) => ({
+                ...previous,
+                theme: previous.theme === 'dark' ? 'light' : 'dark',
+              }))
+            }
+          >
+            {settings.theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            <span>{settings.theme === 'dark' ? t.dayMode : t.nightMode}</span>
+          </button>
           <button
             type="button"
             className="ghost-btn"

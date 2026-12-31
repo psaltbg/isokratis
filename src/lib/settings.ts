@@ -3,6 +3,8 @@ import { DEFAULT_VOICE, VOICES } from '../data/voices';
 import { MAX_BPM, MIN_BPM } from '../audio/metronome';
 import type { Lang } from './i18n';
 
+export type Theme = 'light' | 'dark';
+
 export type Settings = {
   scaleId: string;
   voiceId: string;
@@ -12,6 +14,7 @@ export type Settings = {
   fadeMs: number;
   bpm: number;
   lang: Lang;
+  theme: Theme;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -23,6 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fadeMs: 180,
   bpm: 90,
   lang: 'el',
+  theme: 'light',
 };
 
 export const MAX_TRANSPOSE = 6;
@@ -75,6 +79,7 @@ export function readStoredSettings(): Settings {
       fadeMs: numberInRange(parsed.fadeMs, MIN_FADE, MAX_FADE, DEFAULT_SETTINGS.fadeMs),
       bpm: numberInRange(parsed.bpm, MIN_BPM, MAX_BPM, DEFAULT_SETTINGS.bpm),
       lang: parsed.lang === 'en' ? 'en' : 'el',
+      theme: parsed.theme === 'dark' ? 'dark' : 'light',
     };
   } catch {
     return DEFAULT_SETTINGS;
