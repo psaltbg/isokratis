@@ -1,4 +1,5 @@
 import type { Scale, ScaleNote } from '../data/scales';
+import { COPY, noteLabel, type Lang } from '../lib/i18n';
 import { formatHz } from '../lib/settings';
 
 export type PlaybackStatus = 'idle' | 'loading' | 'playing';
@@ -7,24 +8,28 @@ export type Bank = 'base' | 'low';
 type NoteBankProps = {
   scale: Scale;
   bank: Bank;
+  lang: Lang;
   activeKey: string | null;
   status: PlaybackStatus;
   onPick: (note: ScaleNote, lower: boolean) => void;
 };
 
-export function NoteBank({ scale, bank, activeKey, status, onPick }: NoteBankProps) {
+export function NoteBank({ scale, bank, lang, activeKey, status, onPick }: NoteBankProps) {
   const lower = bank === 'low';
+  const t = COPY[lang];
   // Ο Τροχός κρατά τα δύο διαχωριστικά του σε πλέγμα 4 στηλών, όπως στο πρωτότυπο.
   const cells: (ScaleNote | null)[] =
     scale.id === 'a-trochos'
       ? scale.notes
       : scale.notes.filter((note): note is ScaleNote => note !== null);
 
+  const title = lower ? t.bankLowTitle : t.bankBaseTitle;
+
   return (
-    <section className={`bank bank-${bank}`} aria-label={lower ? 'Νότες μία οκτάβα κάτω' : 'Βασικές νότες'}>
+    <section className={`bank bank-${bank}`} aria-label={lower ? t.bankLowAria : t.bankBaseAria}>
       <div className="bank-head">
-        <h3>{lower ? 'Μία οκτάβα κάτω' : 'Βασικές νότες'}</h3>
-        <span className="bank-hint">{lower ? '−12 ημιτόνια' : 'Πάτησε ξανά για παύση'}</span>
+        <h3>{title}</h3>
+        <span className="bank-hint">{lower ? t.bankLowHint : t.bankBaseHint}</span>
       </div>
       <div className={`note-grid cols-${scale.columns}`}>
         {cells.map((note, cellIndex) => {
@@ -39,6 +44,10 @@ export function NoteBank({ scale, bank, activeKey, status, onPick }: NoteBankPro
           const key = `${bank}-${note.index}`;
           const isActive = activeKey === key;
           const hz = lower ? note.hz / 2 : note.hz;
+          const label = noteLabel(note, lang);
+          const aria = [label, lower ? t.lowerOctave : '', `${formatHz(hz)} Hertz`]
+            .filter(Boolean)
+            .join(', ');
 
           return (
             <button
@@ -46,7 +55,7 @@ export function NoteBank({ scale, bank, activeKey, status, onPick }: NoteBankPro
               type="button"
               className={`note-pad${note.altered ? ' is-altered' : ''}${isActive ? ' is-active' : ''}`}
               aria-pressed={isActive}
-              aria-label={`${note.label}${lower ? ', μία οκτάβα κάτω' : ''}, ${formatHz(hz)} Hertz`}
+              aria-label={aria}
               onClick={() => onPick(note, lower)}
             >
               {lower && (
@@ -67,7 +76,7 @@ export function NoteBank({ scale, bank, activeKey, status, onPick }: NoteBankPro
               <span className="pad-glyph" aria-hidden="true">
                 {note.glyph}
               </span>
-              <span className="pad-label">{note.label}</span>
+              <span className="pad-label">{label}</span>
               <span className="pad-hz">{formatHz(hz)} Hz</span>
             </button>
           );

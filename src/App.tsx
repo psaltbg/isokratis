@@ -8,6 +8,7 @@ import {
   Music2,
   Play,
   Plus,
+  RotateCcw,
   Square,
   Volume2,
   Waves,
@@ -15,9 +16,10 @@ import {
 import { SCALES, type ScaleNote } from './data/scales';
 import { VOICES, getVoice } from './data/voices';
 import { DronePlayer, preloadVoice } from './audio/soundfont';
-import { MAX_BPM, METRONOME_BEATS, Metronome, MIN_BPM } from './audio/metronome';
+import { MAX_BPM, Metronome, MIN_BPM } from './audio/metronome';
 import { NoteBank, type PlaybackStatus } from './components/NoteBank';
 import { AboutDialog } from './components/AboutDialog';
+import { COPY, noteLabel, scaleTag, scaleTitle, voiceLabel, voiceName } from './lib/i18n';
 import {
   MAX_FADE,
   MAX_TRANSPOSE,
@@ -85,15 +87,17 @@ export default function App() {
   const [active, setActive] = useState<ActiveNote | null>(null);
   const [status, setStatus] = useState<PlaybackStatus>('idle');
   const [audioError, setAudioError] = useState<string | null>(null);
-  const [beat, setBeat] = useState(-1);
+  const [tick, setTick] = useState(0);
   const [metroOn, setMetroOn] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
 
   const [player] = useState(() => new DronePlayer());
-  const [metronome] = useState(() => new Metronome(setBeat));
+  const [metronome] = useState(() => new Metronome(() => setTick((value) => value + 1)));
   const requestRef = useRef(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
+  const lang = settings.lang;
+  const t = COPY[lang];
   const scale = SCALES.find((item) => item.id === settings.scaleId) ?? SCALES[0];
   const voice = getVoice(settings.voiceId);
   const playableNotes = scale.notes.filter((note): note is ScaleNote => note !== null);
@@ -101,8 +105,13 @@ export default function App() {
     ? (active.note.hz / (active.lower ? 2 : 1)) * Math.pow(2, settings.transpose / 12)
     : null;
   const statusText =
-    status === 'playing' ? 'Ακούγεται' : status === 'loading' ? 'Φόρτωση ήχου…' : 'Σε αναμονή';
+    status === 'playing' ? t.statusPlaying : status === 'loading' ? t.statusLoading : t.statusIdle;
   const metroPct = ((settings.bpm - MIN_BPM) / (MAX_BPM - MIN_BPM)) * 100;
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+  }, [lang, t.pageTitle]);
 
   useEffect(() => {
     saveSettings(settings);
@@ -134,6 +143,10 @@ export default function App() {
   }, [metronome, settings.bpm]);
 
   useEffect(() => {
+    metronome.setVolume(settings.metroVolume / 100);
+  }, [metronome, settings.metroVolume]);
+
+  useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (aboutOpen && !dialog.open) dialog.showModal();
@@ -144,7 +157,7 @@ export default function App() {
     if (requestRef.current !== request) return;
     setActive(null);
     setStatus('idle');
-    setAudioError(errorMessage(error));
+    setAudioError(errorMessage(error, t.audioError));
   };
 
   async function handleNote(note: ScaleNote, lower: boolean) {
@@ -201,7 +214,7 @@ export default function App() {
   }
 
   function handleTranspose(value: number) {
-    const next = clamp(value, -MAX_TRANSPOSE, MAX_TRANSPOSE);
+    const next = clamp(Math.round(value * 10) / 10, -MAX_TRANSPOSE, MAX_TRANSPOSE);
     player.setTranspose(next);
     setSettings((previous) => ({ ...previous, transpose: next }));
   }
@@ -223,7 +236,7 @@ export default function App() {
       metronome.start();
       setMetroOn(true);
     } catch (error) {
-      setAudioError(errorMessage(error));
+      setAudioError(errorMessage(error, t.audioError));
     }
   }
 
@@ -241,23 +254,69 @@ export default function App() {
           </div>
           <div className="brand-copy">
             <h1>ΙΣΟΚΡΑΤΗΣ</h1>
-            <p>Ίσο &amp; μετρονόμος για βυζαντινή ψαλτική</p>
+            <p>{t.tagline}</p>
           </div>
         </div>
-        <button type="button" className="ghost-btn" onClick={() => setAboutOpen(true)}>
-          <Info size={17} />
-          Σχετικά
-        </button>
+        <div className="topbar-actions">
+          <div className="lang-switch" role="group" aria-label={t.language}>
+            <button
+              type="button"
+              className={lang === 'el' ? 'is-active' : ''}
+              aria-label="Ελληνικά"
+              aria-pressed={lang === 'el'}
+              title="Ελληνικά"
+              onClick={() => setSettings((previous) => ({ ...previous, lang: 'el' }))}
+            >
+              EL
+            </button>
+            <button
+              type="button"
+              className={lang === 'en' ? 'is-active' : ''}
+              aria-label="English"
+              aria-pressed={lang === 'en'}
+              title="English"
+              onClick={() => setSettings((previous) => ({ ...previous, lang: 'en' }))}
+            >
+              EN
+            </button>
+          </div>
+          <button
+            type="button"
+            className="ghost-btn"
+            aria-label={t.about}
+            onClick={() => setAboutOpen(true)}
+          >
+            <Info size={17} />
+            <span>{t.about}</span>
+          </button>
+        </div>
       </header>
 
       <main className="layout">
-        <aside className="panel scales" aria-label="Κλίμακες">
+        <aside className="panel scales" aria-label={t.scalesAria}>
           <div className="panel-head">
-            <p className="eyebrow">Κλίμακες</p>
-            <h2>Ήχοι &amp; κλίμακες</h2>
-            <p className="panel-sub">Οι δέκα κλίμακες της Επιτροπής, έτοιμες για ίσο.</p>
+            <p className="eyebrow">{t.scalesEyebrow}</p>
+            <h2>{t.scalesTitle}</h2>
+            <p className="panel-sub">{t.scalesSub}</p>
           </div>
-          <div className="scale-list" role="group" aria-label="Επιλογή κλίμακας">
+          <div className="scale-mobile">
+            <div className="select-shell">
+              <select
+                id="scale-select"
+                aria-label={t.scaleSelectLabel}
+                value={scale.id}
+                onChange={(event) => handleScaleSelect(event.target.value)}
+              >
+                {SCALES.map((item, index) => (
+                  <option key={item.id} value={item.id}>
+                    {`${String(index + 1).padStart(2, '0')} · ${scaleTitle(item, lang)} — ${scaleTag(item, lang)}`}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} aria-hidden="true" />
+            </div>
+          </div>
+          <div className="scale-list" role="group" aria-label={t.scaleGroupAria}>
             {SCALES.map((item, index) => {
               const selected = item.id === scale.id;
               return (
@@ -275,8 +334,8 @@ export default function App() {
                     )}
                   </span>
                   <span className="scale-item-text">
-                    <span className="scale-item-title">{item.title}</span>
-                    <span className="scale-item-tag">{item.tag}</span>
+                    <span className="scale-item-title">{scaleTitle(item, lang)}</span>
+                    <span className="scale-item-tag">{scaleTag(item, lang)}</span>
                   </span>
                   <span className="scale-item-num" aria-hidden="true">
                     {String(index + 1).padStart(2, '0')}
@@ -287,15 +346,16 @@ export default function App() {
           </div>
         </aside>
 
-        <section className="panel stage" aria-label="Ίσο">
+        <section className="panel stage" aria-label={t.stageAria}>
           <div className="stage-head">
             <div>
-              <p className="eyebrow">Ενεργή κλίμακα</p>
+              <p className="eyebrow">{t.activeScale}</p>
               <h2 className="stage-title">
-                {scale.title} <em>{scale.tag}</em>
+                {scaleTitle(scale, lang)} <em>{scaleTag(scale, lang)}</em>
               </h2>
               <p className="stage-sub">
-                Βάση <strong>{scale.baseHz} Hz</strong> · {playableNotes.length} νότες · 2 οκτάβες
+                {t.baseLabel} <strong>{scale.baseHz} Hz</strong> · {playableNotes.length}{' '}
+                {t.notesWord} · {t.octavesLabel}
               </p>
             </div>
             <div className="scale-seal" aria-hidden="true">
@@ -317,24 +377,31 @@ export default function App() {
                 <i />
                 {statusText}
               </span>
-              <div className="now-title">{active ? active.note.label : 'Έτοιμο για ίσο'}</div>
+              <div className="now-title">
+                {active ? noteLabel(active.note, lang) : t.readyTitle}
+              </div>
               <p className="now-meta">
                 {active ? (
                   <>
-                    <strong>{formatHz(activeHz ?? 0)} Hz</strong> · {voice.name}
-                    {active.lower ? ' · μία οκτάβα κάτω' : ''}
+                    <strong>{formatHz(activeHz ?? 0)} Hz</strong>
+                    {active.lower && <span className="meta-octave"> · 8vb</span>}
+                    <span className="meta-voice">
+                      {' '}
+                      · {voiceName(voice, lang)}
+                      {active.lower ? ` · ${t.lowerOctave}` : ''}
+                    </span>
                     {settings.transpose !== 0
-                      ? ` · ${formatSemitones(settings.transpose)} ημ.`
+                      ? ` · ${formatSemitones(settings.transpose)} ${t.semitoneShort}`
                       : ''}
                   </>
                 ) : (
-                  'Πάτησε μια νότα για να ξεκινήσει το ίσο.'
+                  t.readyHint
                 )}
               </p>
             </div>
             <button type="button" className="pause-btn" onClick={pauseAll} disabled={!active}>
               <Square size={12} fill="currentColor" />
-              Παύση
+              {t.pause}
             </button>
           </div>
 
@@ -347,14 +414,16 @@ export default function App() {
           <div className="banks">
             <NoteBank
               scale={scale}
-              bank="base"
+              bank="low"
+              lang={lang}
               activeKey={active?.key ?? null}
               status={status}
               onPick={pickNote}
             />
             <NoteBank
               scale={scale}
-              bank="low"
+              bank="base"
+              lang={lang}
               activeKey={active?.key ?? null}
               status={status}
               onPick={pickNote}
@@ -362,23 +431,22 @@ export default function App() {
           </div>
 
           <p className="stage-foot">
-            <span aria-hidden="true">*</span> Νότα με αλλοίωση. Το τονικό ύψος αλλάζει με τη
-            «Μεταφορά»· οι συχνότητες δίνονται σε Hz.
+            <span aria-hidden="true">*</span> {t.stageFoot}
           </p>
         </section>
 
         <div className="side">
-          <section className="panel sound" aria-label="Ρυθμίσεις ήχου">
+          <section className="panel sound" aria-label={t.soundAria}>
             <div className="panel-head">
-              <p className="eyebrow">Ήχος</p>
-              <h2>Φωνή &amp; τόνος</h2>
+              <p className="eyebrow">{t.soundEyebrow}</p>
+              <h2>{t.soundTitle}</h2>
             </div>
 
             <div className="fields">
               <div className="field">
                 <label className="field-label" htmlFor="voice">
                   <Music2 size={15} />
-                  Φωνή
+                  {t.voice}
                 </label>
                 <div className="select-shell">
                   <select
@@ -390,7 +458,7 @@ export default function App() {
                   >
                     {VOICES.map((item) => (
                       <option key={item.id} value={item.id}>
-                        {item.label}
+                        {voiceLabel(item, lang)}
                       </option>
                     ))}
                   </select>
@@ -400,7 +468,7 @@ export default function App() {
 
               <RangeField
                 id="volume"
-                label="Ένταση"
+                label={t.volume}
                 icon={<Volume2 size={15} />}
                 value={settings.volume}
                 min={0}
@@ -414,38 +482,65 @@ export default function App() {
                 <div className="field-row">
                   <span className="field-label">
                     <ArrowUpDown size={15} />
-                    Μεταφορά
+                    {t.transpose}
                   </span>
-                  <span className="field-hint">−6 έως +6 ημιτόνια</span>
+                  <output className="field-value" aria-live="polite">
+                    {formatSemitones(settings.transpose)} {t.semitoneShort}
+                  </output>
                 </div>
-                <div className="transpose-stepper">
+                <div className="transpose-stepper" role="group" aria-label={t.transpose}>
                   <button
                     type="button"
                     className="step-btn"
-                    aria-label="Μείωση κατά ένα ημιτόνιο"
+                    aria-label={t.transposeDownOneAria}
                     disabled={settings.transpose <= -MAX_TRANSPOSE}
                     onClick={() => handleTranspose(settings.transpose - 1)}
                   >
-                    <Minus size={17} />
+                    −1
                   </button>
-                  <output className="transpose-value" aria-live="polite">
-                    {formatSemitones(settings.transpose)} <small>ημ.</small>
-                  </output>
                   <button
                     type="button"
                     className="step-btn"
-                    aria-label="Αύξηση κατά ένα ημιτόνιο"
+                    aria-label={t.transposeDownAria}
+                    disabled={settings.transpose <= -MAX_TRANSPOSE}
+                    onClick={() => handleTranspose(settings.transpose - 0.1)}
+                  >
+                    −0.1
+                  </button>
+                  <button
+                    type="button"
+                    className="step-btn is-reset"
+                    aria-label={t.transposeResetAria}
+                    title={t.transposeResetAria}
+                    disabled={settings.transpose === 0}
+                    onClick={() => handleTranspose(0)}
+                  >
+                    <RotateCcw size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="step-btn"
+                    aria-label={t.transposeUpAria}
+                    disabled={settings.transpose >= MAX_TRANSPOSE}
+                    onClick={() => handleTranspose(settings.transpose + 0.1)}
+                  >
+                    +0.1
+                  </button>
+                  <button
+                    type="button"
+                    className="step-btn"
+                    aria-label={t.transposeUpOneAria}
                     disabled={settings.transpose >= MAX_TRANSPOSE}
                     onClick={() => handleTranspose(settings.transpose + 1)}
                   >
-                    <Plus size={17} />
+                    +1
                   </button>
                 </div>
               </div>
 
               <RangeField
                 id="fade"
-                label="Ομαλή μετάβαση"
+                label={t.fade}
                 icon={<Waves size={15} />}
                 value={settings.fadeMs}
                 min={MIN_FADE}
@@ -457,16 +552,16 @@ export default function App() {
             </div>
           </section>
 
-          <section className={`panel metro${metroOn ? ' is-on' : ''}`} aria-label="Μετρονόμος">
+          <section className={`panel metro${metroOn ? ' is-on' : ''}`} aria-label={t.metroAria}>
             <div className="metro-head">
               <div className="panel-head">
-                <p className="eyebrow">Μετρονόμος</p>
-                <h2>Ρυθμός</h2>
+                <p className="eyebrow">{t.metroEyebrow}</p>
+                <h2>{t.metroTitle}</h2>
               </div>
               <button
                 type="button"
                 className={`metro-toggle${metroOn ? ' is-on' : ''}`}
-                aria-label={metroOn ? 'Διακοπή μετρονόμου' : 'Έναρξη μετρονόμου'}
+                aria-label={metroOn ? t.metroStopAria : t.metroStartAria}
                 aria-pressed={metroOn}
                 onClick={toggleMetronome}
               >
@@ -479,29 +574,18 @@ export default function App() {
                 <span className="bpm-number">{settings.bpm}</span>
                 <span className="bpm-unit">BPM</span>
               </div>
-              <div
-                className="beats"
-                role="img"
-                aria-label={`${METRONOME_BEATS} παλμοί${
-                  metroOn && beat >= 0 ? `, στον παλμό ${beat + 1}` : ''
-                }`}
-              >
-                {Array.from({ length: METRONOME_BEATS }, (_, index) => (
-                  <span
-                    key={index}
-                    className={`beat${index === 0 ? ' is-accent' : ''}${
-                      metroOn && beat === index ? ' is-current' : ''
-                    }`}
-                  />
-                ))}
-              </div>
+              <span
+                key={tick}
+                className={`beat-pulse${metroOn ? ' is-on' : ''}`}
+                aria-hidden="true"
+              />
             </div>
 
             <div className="tempo-row">
               <button
                 type="button"
                 className="tempo-btn"
-                aria-label="Μείωση ρυθμού"
+                aria-label={t.tempoDownAria}
                 disabled={settings.bpm <= MIN_BPM}
                 onClick={() => handleBpm(settings.bpm - 1)}
               >
@@ -514,14 +598,14 @@ export default function App() {
                 max={MAX_BPM}
                 step={1}
                 value={settings.bpm}
-                aria-label="Ρυθμός σε παλμούς ανά λεπτό"
+                aria-label={t.tempoRangeAria}
                 style={{ '--pct': `${metroPct}%` } as CssVars}
                 onChange={(event) => handleBpm(Number(event.target.value))}
               />
               <button
                 type="button"
                 className="tempo-btn"
-                aria-label="Αύξηση ρυθμού"
+                aria-label={t.tempoUpAria}
                 disabled={settings.bpm >= MAX_BPM}
                 onClick={() => handleBpm(settings.bpm + 1)}
               >
@@ -529,26 +613,39 @@ export default function App() {
               </button>
             </div>
 
-            <p className="metro-foot">
-              4/4 <span>·</span> τονισμένος ο πρώτος παλμός
-            </p>
+            <div className="metro-volume">
+              <RangeField
+                id="metro-volume"
+                label={t.metroVolume}
+                icon={<Volume2 size={15} />}
+                value={settings.metroVolume}
+                min={0}
+                max={100}
+                step={1}
+                display={`${settings.metroVolume}%`}
+                onChange={(value) =>
+                  setSettings((previous) => ({ ...previous, metroVolume: value }))
+                }
+              />
+            </div>
           </section>
         </div>
       </main>
 
       <footer className="site-foot">
-        <span>Φτιαγμένο για ήσυχο κράτημα ίσου.</span>
+        <span>{t.footerTagline}</span>
         <span>
-          Πρωτότυπο:{' '}
+          {t.footerOriginal}{' '}
           <a href="https://melodos.com/isokratis/" target="_blank" rel="noreferrer">
             melodos.com/isokratis
           </a>{' '}
-          · Σάββας Μελωδός
+          · {t.creditName}
         </span>
       </footer>
 
       <AboutDialog
         ref={dialogRef}
+        lang={lang}
         onClose={() => setAboutOpen(false)}
       />
     </div>

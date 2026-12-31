@@ -1,14 +1,17 @@
 import { forwardRef } from 'react';
-import { ExternalLink, Mail, X } from 'lucide-react';
+import { ExternalLink, X } from 'lucide-react';
+import { COPY, type Lang } from '../lib/i18n';
 
 type AboutDialogProps = {
+  lang: Lang;
   onClose: () => void;
 };
 
 export const AboutDialog = forwardRef<HTMLDialogElement, AboutDialogProps>(function AboutDialog(
-  { onClose },
+  { lang, onClose },
   ref,
 ) {
+  const t = COPY[lang];
   return (
     <dialog
       ref={ref}
@@ -20,21 +23,21 @@ export const AboutDialog = forwardRef<HTMLDialogElement, AboutDialogProps>(funct
       }}
     >
       <div className="about-card">
-        <button type="button" className="dialog-close" onClick={onClose} aria-label="Κλείσιμο">
+        <button type="button" className="dialog-close" onClick={onClose} aria-label={t.close}>
           <X size={18} />
         </button>
 
-        <p className="eyebrow">Σχετικά</p>
+        <p className="eyebrow">{t.about}</p>
         <h2 id="about-title" className="about-title">
-          Ένα απλό ίσο,
+          {t.aboutTitleA}
           <br />
-          <em>φτιαγμένο για ψαλτική.</em>
+          <em>{t.aboutTitleEm}</em>
         </h2>
 
         <p className="about-lead">
-          Ο Ισοκράτης κρατά το ίσο και τον ρυθμό, χωρίς περιττά κουμπιά. Διάλεξε κλίμακα,
-          πάτησε μια νότα κι άφησέ την να ακουστεί· ξαναπάτησέ την ή πάτησε <strong>Παύση</strong>{' '}
-          για να σταματήσει.
+          {t.aboutLeadStart}
+          <strong>{t.pause}</strong>
+          {t.aboutLeadEnd}
         </p>
 
         <div className="credit">
@@ -42,33 +45,29 @@ export const AboutDialog = forwardRef<HTMLDialogElement, AboutDialogProps>(funct
             {'\uD062'}
           </div>
           <div>
-            <p className="credit-kicker">Πρωτότυπη ιδέα &amp; ηχητικά</p>
-            <p className="credit-name">Σάββας Μελωδός</p>
-            <p className="credit-role">Δημιουργός του Ισοκράτη στο melodos.com</p>
+            <p className="credit-kicker">{t.creditKicker}</p>
+            <p className="credit-name">{t.creditName}</p>
+            <p className="credit-role">{t.creditRole}</p>
           </div>
         </div>
 
         <p className="about-text">
-          Οι κλίμακες, οι συχνότητες και τα δείγματα ήχου προέρχονται από το πρωτότυπο εργαλείο{' '}
+          {t.aboutTextStart}
           <a href="https://melodos.com/isokratis/" target="_blank" rel="noreferrer">
             melodos.com/isokratis
           </a>
-          . Οι κλίμακες ακολουθούν την Επιτροπή (2024) και τα ηχητικά βασίζονται στο WebAudioFont
-          (GPL3).
+          {t.aboutTextEnd}
         </p>
 
         <div className="about-links">
           <a href="https://melodos.com/isokratis/" target="_blank" rel="noreferrer">
             <ExternalLink size={14} /> melodos.com/isokratis
           </a>
-          <a href="mailto:savvas.melodos@gmail.com">
-            <Mail size={14} /> savvas.melodos@gmail.com
-          </a>
         </div>
 
         <div className="about-actions">
           <button type="button" className="primary-btn" onClick={onClose}>
-            Πίσω στο ίσο
+            {t.backToDrone}
           </button>
         </div>
       </div>
