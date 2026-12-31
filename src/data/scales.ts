@@ -19,7 +19,7 @@ export type Scale = {
   notes: (ScaleNote | null)[];
 };
 
-export const SCALES: Scale[] = [
+const BASE_SCALES: Scale[] = [
   {
     id: "a-committee",
     title: "Α & πλΑ",
@@ -214,3 +214,24 @@ export const SCALES: Scale[] = [
     ],
   },
 ];
+
+function withLowNotes(scale: Scale): Scale {
+  const lowest = (label: string) =>
+    scale.notes
+      .filter((note): note is ScaleNote => note !== null && note.label === label)
+      .reduce((a, b) => (a.hz <= b.hz ? a : b));
+
+  const low = (note: ScaleNote, index: number): ScaleNote => ({
+    ...note,
+    index,
+    hz: note.hz / 2,
+    midi: note.midi - 12,
+  });
+
+  return {
+    ...scale,
+    notes: [low(lowest('Δι'), -2), low(lowest('Κε'), -1), ...scale.notes],
+  };
+}
+
+export const SCALES: Scale[] = BASE_SCALES.map(withLowNotes);

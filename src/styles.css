@@ -2061,6 +2061,10 @@ a {
     gap: 6px;
   }
 
+  .note-grid.cols-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .note-pad {
     min-height: 96px;
     padding: 9px 3px 8px;
